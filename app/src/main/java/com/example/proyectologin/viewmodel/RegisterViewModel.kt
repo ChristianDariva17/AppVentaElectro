@@ -6,9 +6,9 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.example.proyectologin.database.AppDatabase
-import com.example.proyectologin.database.DatabaseHelper
 import com.example.proyectologin.model.User
 import com.example.proyectologin.repository.SalesRepository
+import com.example.proyectologin.utils.PasswordUtils
 import kotlinx.coroutines.launch
 
 class RegisterViewModel(application: Application) : AndroidViewModel(application) {
@@ -29,23 +29,20 @@ class RegisterViewModel(application: Application) : AndroidViewModel(application
         _registerState.value = RegisterState.Loading
 
         viewModelScope.launch {
-            val emailExists = repository.isEmailExists(email)
-            if (emailExists) {
+            if (repository.isEmailExists(email)) {
                 _registerState.postValue(RegisterState.Error("EMAIL_EXISTS"))
                 return@launch
             }
-
-            val usernameExists = repository.isUsernameExists(username)
-            if (usernameExists) {
+            if (repository.isUsernameExists(username)) {
                 _registerState.postValue(RegisterState.Error("USERNAME_EXISTS"))
                 return@launch
             }
 
             val user = User(
                 fullName = fullName,
-                email = email,
+                email    = email,
                 username = username,
-                password = DatabaseHelper.hashPassword(password)
+                password = PasswordUtils.hashPassword(password) // ← Sin DatabaseHelper
             )
 
             val rowId = repository.registerUser(user)

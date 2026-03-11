@@ -1,12 +1,15 @@
 package com.example.proyectologin.repository
 
 import com.example.proyectologin.database.AppDatabase
+import com.example.proyectologin.model.CartItem
 import com.example.proyectologin.model.Product
 import com.example.proyectologin.model.Sale
 import com.example.proyectologin.model.User
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
+
 
 class SalesRepository(private val db: AppDatabase) {
 
@@ -39,4 +42,52 @@ class SalesRepository(private val db: AppDatabase) {
 
     suspend fun getSalesByUser(username: String): List<Sale> =
         db.saleDao().getSalesByUser(username)
+
+    // ── PERFIL ────────────────────────────────
+    suspend fun getUserByUsername(username: String): User? =
+        db.userDao().getUserByUsername(username)
+
+    suspend fun updateProfile(username: String, fullName: String, email: String) =
+        db.userDao().updateProfile(username, fullName, email)
+
+    suspend fun updatePassword(username: String, newPassword: String) =
+        db.userDao().updatePassword(username, newPassword)
+
+
+    // ── CARRITO ───────────────────────────────
+    fun getAllCartItems(): Flow<List<CartItem>>  = db.cartDao().getAllCartItems()
+    fun getTotalItemCount(): Flow<Int?>          = db.cartDao().getTotalItemCount()
+    fun getTotalPrice(): Flow<Double?>           = db.cartDao().getTotalPrice()
+
+
+    suspend fun addToCart(product: Product, quantity: Int = 1) {
+        val existing = db.cartDao().getCartItemByProductId(product.id)
+        if (existing != null) {
+            // Si ya existe, solo aumenta la cantidad
+            db.cartDao().updateCartItem(existing.copy(quantity = existing.quantity + quantity))
+        } else {
+            // Si no existe, inserta nuevo
+            db.cartDao().insertCartItem(
+                CartItem(
+                    productId   = product.id,
+                    productName = product.name,
+                    price       = product.price,
+                    quantity    = quantity
+                )
+            )
+        }
+    }
+
+    suspend fun removeFromCart(cartItem: CartItem) = db.cartDao().deleteCartItem(cartItem)
+
+    suspend fun updateCartItemQuantity(cartItem: CartItem, newQuantity: Int) {
+        if (newQuantity <= 0) {
+            db.cartDao().deleteCartItem(cartItem)
+        } else {
+            db.cartDao().updateCartItem(cartItem.copy(quantity = newQuantity))
+        }
+    }
+
+    suspend fun clearCart() = db.cartDao().clearCart()
 }
+

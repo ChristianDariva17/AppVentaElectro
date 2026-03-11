@@ -6,19 +6,19 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.example.proyectologin.model.Product
+import com.example.proyectologin.model.CartItem
 
 class CartAdapter(
-    private val cartList: MutableList<Product>,
-    private val onItemRemoved: () -> Unit
+    private val cartList: List<CartItem>,
+    private val onItemRemoved: (CartItem) -> Unit
 ) : RecyclerView.Adapter<CartAdapter.CartViewHolder>() {
 
     inner class CartViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tvName: TextView = itemView.findViewById(R.id.tvCartProductName)
-        val tvPrice: TextView = itemView.findViewById(R.id.tvCartProductPrice)
+        val tvName: TextView     = itemView.findViewById(R.id.tvCartProductName)
+        val tvPrice: TextView    = itemView.findViewById(R.id.tvCartProductPrice)
         val tvQuantity: TextView = itemView.findViewById(R.id.tvCartQuantity)
         val tvSubtotal: TextView = itemView.findViewById(R.id.tvCartSubtotal)
-        val btnRemove: Button = itemView.findViewById(R.id.btnRemoveItem)
+        val btnRemove: Button    = itemView.findViewById(R.id.btnRemoveItem)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CartViewHolder {
@@ -29,16 +29,13 @@ class CartAdapter(
 
     override fun onBindViewHolder(holder: CartViewHolder, position: Int) {
         val item = cartList[position]
-        holder.tvName.text = item.name
-        holder.tvPrice.text = "S/ %.2f c/u".format(item.price)
+        holder.tvName.text     = item.productName
+        holder.tvPrice.text    = "S/ %.2f c/u".format(item.price)
         holder.tvQuantity.text = "x${item.quantity}"
-        holder.tvSubtotal.text = "S/ %.2f".format(item.price * item.quantity)
+        holder.tvSubtotal.text = "S/ %.2f".format(item.subtotal)
 
         holder.btnRemove.setOnClickListener {
-            cartList.removeAt(position)
-            notifyItemRemoved(position)
-            notifyItemRangeChanged(position, cartList.size)
-            onItemRemoved()
+            onItemRemoved(item)   // ← Delega al ViewModel, Room actualiza la lista sola
         }
     }
 

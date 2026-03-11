@@ -1,51 +1,57 @@
 package com.example.proyectologin.activities
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.proyectologin.SaleAdapter
-import com.example.proyectologin.database.DatabaseHelper
 import com.example.proyectologin.databinding.ActivitySalesHistoryBinding
+import com.example.proyectologin.utils.SessionManager
+import com.example.proyectologin.viewmodel.SalesHistoryViewModel
 
-class SalesHistoryActivity : AppCompatActivity() {
+class SalesHistoryActivity : BaseActivity() {
 
     private lateinit var binding: ActivitySalesHistoryBinding
-    private lateinit var dbHelper: DatabaseHelper
-    private var username: String = ""
+    private val viewModel: SalesHistoryViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySalesHistoryBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        dbHelper = DatabaseHelper(this)
-        username = intent.getStringExtra("USERNAME") ?: ""
+        val username = intent.getStringExtra("USERNAME")
+            ?: SessionManager(this).getUsername()
 
-        loadHistory()
+        binding.rvSalesHistory.layoutManager = LinearLayoutManager(this)
+
+        viewModel.sales.observe(this) { sales ->
+            if (sales.isEmpty()) {
+                binding.tvEmptyHistory.visibility = View.VISIBLE
+                binding.rvSalesHistory.visibility = View.GONE
+            } else {
+                binding.tvEmptyHistory.visibility = View.GONE
+                binding.rvSalesHistory.visibility = View.VISIBLE
+
+                binding.tvTotalSalesCount.text = sales.size.toString()
+                binding.tvTotalSpent.text = "S/ %.2f".format(sales.sumOf { it.total })
+
+                // ← SaleAdapter con el click listener dentro del observer
+                binding.rvSalesHistory.adapter = SaleAdapter(sales) { sale ->
+                    val intent = Intent(this, SaleDetailActivity::class.java).apply {
+                        putExtra("SALE_ID",     sale.id)
+                        putExtra("SALE_DATE",   sale.date)
+                        putExtra("SALE_TOTAL",  sale.total)
+                        putExtra("SALE_DETAIL", sale.detail)
+                    }
+                    startActivity(intent)
+                }
+            }
+        }
+
+        viewModel.loadSales(username)
 
         binding.btnBackFromHistory.setOnClickListener { finish() }
-    }
-
-    private fun loadHistory() {
-        val sales = dbHelper.getSalesByUser(username)
-
-        if (sales.isEmpty()) {
-            binding.tvEmptyHistory.visibility = View.VISIBLE
-            binding.rvSalesHistory.visibility = View.GONE
-        } else {
-            binding.tvEmptyHistory.visibility = View.GONE
-            binding.rvSalesHistory.visibility = View.VISIBLE
-
-            // Calcular estadísticas
-            binding.tvTotalSalesCount.text = sales.size.toString()
-            val totalSpent = sales.sumOf { it.total }
-            binding.tvTotalSpent.text = "S/ %.2f".format(totalSpent)
-
-            // Cargar lista
-            val adapter = SaleAdapter(sales)
-            binding.rvSalesHistory.layoutManager = LinearLayoutManager(this)
-            binding.rvSalesHistory.adapter = adapter
-        }
     }
 }

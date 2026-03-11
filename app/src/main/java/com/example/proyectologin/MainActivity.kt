@@ -3,52 +3,49 @@ package com.example.proyectologin
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.proyectologin.activities.BaseActivity
 import com.example.proyectologin.activities.CartActivity
 import com.example.proyectologin.activities.LoginActivity
+import com.example.proyectologin.activities.ProfileActivity
 import com.example.proyectologin.activities.SalesHistoryActivity
-import com.example.proyectologin.database.DatabaseHelper
 import com.example.proyectologin.databinding.ActivityMainBinding
-import com.example.proyectologin.model.Product
 import com.example.proyectologin.utils.SessionManager
+import com.example.proyectologin.viewmodel.MainViewModel
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : BaseActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private lateinit var dbHelper: DatabaseHelper
     private lateinit var productAdapter: ProductAdapter
-    private val cartItems = mutableListOf<Product>()
+    private val viewModel: MainViewModel by viewModels()
     private var username: String = ""
+
+    private var currentQuery   = ""
+    private var currentSortAsc: Boolean? = null
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        val session = SessionManager(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        dbHelper = DatabaseHelper(this)
-        username = intent.getStringExtra("USERNAME") ?: ""
+        val session = SessionManager(this)
+        username = intent.getStringExtra("USERNAME") ?: session.getUsername()
 
-        loadProducts()
+        setupRecyclerView()
         setupSearch()
+        setupFilters()
+        observeViewModel()
 
-        // Botón carrito
+        // Botón carrito — siempre abre CartActivity, Room muestra si está vacío
         binding.btnCart.setOnClickListener {
-            if (cartItems.isEmpty()) {
-                android.widget.Toast.makeText(this,
-                    "Tu carrito está vacío", android.widget.Toast.LENGTH_SHORT).show()
-            } else {
-                val intent = Intent(this, CartActivity::class.java)
-                intent.putParcelableArrayListExtra("CART_ITEMS", ArrayList(cartItems))
-                intent.putExtra("USERNAME", username)
-                startActivity(intent)
-            }
+            startActivity(Intent(this, CartActivity::class.java))
         }
 
-        // Botón historial
         binding.btnHistory.setOnClickListener {
             val intent = Intent(this, SalesHistoryActivity::class.java)
             intent.putExtra("USERNAME", username)
@@ -56,67 +53,142 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnLogout.setOnClickListener {
-            session.clearSession()                          // Borra la sesión
-            startActivity(Intent(this, LoginActivity::class.java))
-            finishAffinity()                                // Cierra TODAS las Activities
+            showLogoutDialog()
         }
+
+        binding.btnProfile.setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
+
+
+        viewModel.loadProducts()
     }
 
-    private fun loadProducts() {
-        val products = dbHelper.getAllProducts()
-        productAdapter = ProductAdapter(products) { product ->
-            addToCart(product)
-        }
+    private fun setupRecyclerView() {
         binding.rvProducts.layoutManager = LinearLayoutManager(this)
-        binding.rvProducts.adapter = productAdapter
+    }
 
-        // Mostrar total de productos al inicio
-        binding.tvResultCount.text = "${products.size} productos disponibles"
+    private fun observeViewModel() {
+        // Observa productos de Room
+        viewModel.products.observe(this) { products ->
+            productAdapter = ProductAdapter(products) { product ->
+                viewModel.addToCart(product, product.quantity) // ← Guarda en Room
+                // Resetea la cantidad visual a 1 después de agregar
+                product.quantity = 1
+            }
+            binding.rvProducts.adapter = productAdapter
+            binding.tvResultCount.text = "${products.size} productos disponibles"
+        }
+
+        // Observa el contador del carrito desde Room
+        viewModel.cartCount.observe(this) { count ->
+            binding.btnCart.text = "🛒 (${count ?: 0})"
+        }
+
+        viewModel.isLoading.observe(this) { isLoading ->
+            binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+        }
     }
 
     private fun setupSearch() {
         binding.searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-
-            // Se ejecuta al presionar buscar en el teclado
             override fun onQueryTextSubmit(query: String?): Boolean {
                 binding.searchView.clearFocus()
                 return true
             }
-
-            // Se ejecuta en cada letra que escribe el usuario
             override fun onQueryTextChange(newText: String?): Boolean {
-                val query = newText?.trim() ?: ""
-                val resultCount = productAdapter.filter(query)
-
-                // Actualizar contador de resultados
-                binding.tvResultCount.text = when {
-                    query.isEmpty() -> "${resultCount} productos disponibles"
-                    resultCount == 0 -> "Sin resultados para \"$query\""
-                    else -> "$resultCount resultado(s) para \"$query\""
-                }
-
-                // Mostrar/ocultar mensaje de vacío
-                binding.tvNoResults.visibility =
-                    if (resultCount == 0 && query.isNotEmpty()) View.VISIBLE
-                    else View.GONE
-
-                binding.rvProducts.visibility =
-                    if (resultCount == 0 && query.isNotEmpty()) View.GONE
-                    else View.VISIBLE
-
+                currentQuery = newText?.trim() ?: ""
+                applyFilters()
                 return true
             }
         })
     }
 
-    private fun addToCart(product: Product) {
-        val existing = cartItems.find { it.id == product.id }
-        if (existing != null) {
-            existing.quantity += product.quantity
-        } else {
-            cartItems.add(product.copy())
+    private fun setupFilters() {
+        // Chips de ordenamiento — mutuamente exclusivos
+        binding.chipSortAsc.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                binding.chipSortDesc.isChecked = false
+                currentSortAsc = true
+            } else if (!binding.chipSortDesc.isChecked) {
+                currentSortAsc = null
+            }
+            applyFilters()
         }
-        val totalItems = cartItems.sumOf { it.quantity }
-        binding.btnCart.text = "🛒 ($totalItems)"
+
+        binding.chipSortDesc.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                binding.chipSortAsc.isChecked = false
+                currentSortAsc = false
+            } else if (!binding.chipSortAsc.isChecked) {
+                currentSortAsc = null
+            }
+            applyFilters()
+        }
+
+        // Botón aplicar filtro de precio
+        binding.btnApplyFilter.setOnClickListener {
+            applyFilters()
+        }
+
+        // Botón limpiar todos los filtros
+        binding.btnClearFilter.setOnClickListener {
+            currentQuery   = ""
+            currentSortAsc = null
+            binding.searchView.setQuery("", false)
+            binding.etMinPrice.text.clear()
+            binding.etMaxPrice.text.clear()
+            binding.chipSortAsc.isChecked  = false
+            binding.chipSortDesc.isChecked = false
+            applyFilters()
+        }
     }
+
+    private fun applyFilters() {
+        if (!::productAdapter.isInitialized) return
+
+        val minPrice = binding.etMinPrice.text.toString().toDoubleOrNull()
+        val maxPrice = binding.etMaxPrice.text.toString().toDoubleOrNull()
+
+        val resultCount = productAdapter.filterAndSort(
+            query    = currentQuery,
+            minPrice = minPrice,
+            maxPrice = maxPrice,
+            sortAsc  = currentSortAsc
+        )
+
+        binding.tvResultCount.text = when {
+            currentQuery.isEmpty() && minPrice == null && maxPrice == null && currentSortAsc == null ->
+                "$resultCount productos disponibles"
+            resultCount == 0 -> "Sin resultados"
+            else -> "$resultCount resultado(s)"
+        }
+
+        binding.tvNoResults.visibility =
+            if (resultCount == 0) View.VISIBLE else View.GONE
+        binding.rvProducts.visibility =
+            if (resultCount == 0) View.GONE else View.VISIBLE
+    }
+
+    private fun showLogoutDialog() {
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Cerrar sesión")
+            .setMessage("¿Estás seguro que deseas cerrar sesión?")
+            .setPositiveButton("Sí, salir") { _, _ ->
+                binding.btnLogout.isEnabled = false
+                viewModel.logout(SessionManager(this)) {
+                    runOnUiThread {
+                        val intent = Intent(this, LoginActivity::class.java).apply {
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        }
+                        startActivity(intent)
+                        finish()
+                    }
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+
 }

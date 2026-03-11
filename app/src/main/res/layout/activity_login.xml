@@ -61,6 +61,30 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginBottom="8dp"/>
 
+        <!-- Mensaje de bloqueo -->
+        <TextView
+            android:id="@+id/tvLockMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#F44336"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:visibility="gone"
+            android:layout_marginBottom="8dp"/>
+
+        <!-- Contador de intentos -->
+        <TextView
+            android:id="@+id/tvAttempts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#FF6F00"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:visibility="gone"
+            android:layout_marginBottom="8dp"/>
+
 
         <!-- Botón Login -->
         <Button

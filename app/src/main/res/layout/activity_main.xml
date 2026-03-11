@@ -24,6 +24,13 @@
             android:textStyle="bold"/>
 
         <Button
+            android:id="@+id/btnProfile"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Perfil"
+            android:backgroundTint="#58F22C"/>
+
+        <Button
             android:id="@+id/btnLogout"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -69,7 +76,103 @@
             android:queryHint="Buscar producto..."
             android:iconifiedByDefault="false"/>
 
+        <ProgressBar
+            android:id="@+id/progressBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:visibility="gone"/>
+
+
     </LinearLayout>
+
+    <!-- Filtros de ordenamiento y precio -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FFFFFF"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <!-- Ordenar por precio -->
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSortAsc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Precio ↑"
+                android:checkable="true"
+                android:layout_marginEnd="6dp"/>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSortDesc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Precio ↓"
+                android:checkable="true"
+                android:layout_marginEnd="6dp"/>
+
+            <!-- Separador -->
+            <View
+                android:layout_width="1dp"
+                android:layout_height="24dp"
+                android:background="#DDDDDD"
+                android:layout_marginEnd="6dp"/>
+
+            <!-- Filtros de rango de precio -->
+            <EditText
+                android:id="@+id/etMinPrice"
+                android:layout_width="80dp"
+                android:layout_height="36dp"
+                android:hint="Min S/"
+                android:inputType="numberDecimal"
+                android:textSize="12sp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:background="@drawable/bg_filter_input"
+                android:layout_marginEnd="4dp"/>
+
+            <EditText
+                android:id="@+id/etMaxPrice"
+                android:layout_width="80dp"
+                android:layout_height="36dp"
+                android:hint="Max S/"
+                android:inputType="numberDecimal"
+                android:textSize="12sp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:background="@drawable/bg_filter_input"
+                android:layout_marginEnd="6dp"/>
+
+            <Button
+                android:id="@+id/btnApplyFilter"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="Filtrar"
+                android:textSize="12sp"
+                android:backgroundTint="#1E88E5"
+                android:textColor="#FFFFFF"
+                android:layout_marginEnd="6dp"/>
+
+            <Button
+                android:id="@+id/btnClearFilter"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="✖ Limpiar"
+                android:textSize="12sp"
+                android:backgroundTint="#EEEEEE"
+                android:textColor="#424242"/>
+
+        </LinearLayout>
+    </HorizontalScrollView>
+
 
     <!-- Contador de resultados -->
     <TextView

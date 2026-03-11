@@ -26,4 +26,11 @@ interface UserDao {
 
     @Query("SELECT COUNT(*) FROM users WHERE username = :username AND password = :password")
     suspend fun checkUser(username: String, password: String): Int
+
+    @Query("UPDATE users SET fullName = :fullName, email = :email WHERE username = :username")
+    suspend fun updateProfile(username: String, fullName: String, email: String)
+
+    @Query("UPDATE users SET password = :newPassword WHERE username = :username")
+    suspend fun updatePassword(username: String, newPassword: String)
+
 }

@@ -39,6 +39,14 @@
         <activity android:name=".activities.SalesHistoryActivity"
             android:exported="false"/>
 
+        <!-- Pantalla de detalle de venta -->
+        <activity android:name=".activities.SaleDetailActivity"/>
+
+        <!-- Pantalla de perfil -->
+        <activity android:name=".activities.ProfileActivity"/>
+
+
+
 
     </application>
 </manifest>

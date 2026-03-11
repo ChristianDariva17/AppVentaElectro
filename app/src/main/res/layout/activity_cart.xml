@@ -39,16 +39,28 @@
 
     </LinearLayout>
 
-    <!-- Lista de items del carrito -->
+    <!-- Mensaje carrito vacío -->
+    <TextView
+        android:id="@+id/tvEmptyCart"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:text="🛒 Tu carrito está vacío"
+        android:textSize="18sp"
+        android:textColor="#9E9E9E"
+        android:gravity="center"
+        android:visibility="gone"/>
+
+    <!-- Lista de items -->
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvCartItems"
+        android:id="@+id/rvCart"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
         android:padding="8dp"
         android:clipToPadding="false"/>
 
-    <!-- Panel inferior de resumen -->
+    <!-- Panel inferior -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -109,7 +121,7 @@
             android:id="@+id/btnCheckout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="✅ FINALIZAR COMPRA"
+            android:text="FINALIZAR COMPRA"
             android:backgroundTint="#43A047"
             android:textColor="#FFFFFF"
             android:textStyle="bold"

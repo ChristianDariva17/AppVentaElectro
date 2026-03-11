@@ -27,6 +27,8 @@ class RegisterActivity : AppCompatActivity(), View.OnClickListener {
         binding.tvGoToLogin.setOnClickListener(this)
 
         observeViewModel()
+
+        setupRealTimeValidations()
     }
 
     override fun onClick(v: View) {
@@ -106,5 +108,55 @@ class RegisterActivity : AppCompatActivity(), View.OnClickListener {
     private fun goToLogin() {
         startActivity(Intent(this, LoginActivity::class.java))
         finish()
+    }
+
+    private fun setupRealTimeValidations() {
+        // Nombre completo
+        inputValidation.addRealTimeValidation(binding.etFullName) { value ->
+            when {
+                value.isEmpty()  -> null  // No mostrar error si está vacío (aún no ha tocado)
+                value.length < 3 -> "Mínimo 3 caracteres"
+                else             -> null
+            }
+        }
+
+        // Email
+        inputValidation.addRealTimeValidation(binding.etEmail) { value ->
+            when {
+                value.isEmpty() -> null
+                !android.util.Patterns.EMAIL_ADDRESS.matcher(value).matches() ->
+                    "Correo electrónico inválido"
+                else -> null
+            }
+        }
+
+        // Username
+        inputValidation.addRealTimeValidation(binding.etUsername) { value ->
+            when {
+                value.isEmpty()  -> null
+                value.length < 4 -> "Mínimo 4 caracteres"
+                value.contains(" ") -> "Sin espacios permitidos"
+                else             -> null
+            }
+        }
+
+        // Contraseña
+        inputValidation.addRealTimeValidation(binding.etPassword) { value ->
+            when {
+                value.isEmpty()  -> null
+                value.length < 6 -> "Mínimo 6 caracteres"
+                else             -> null
+            }
+        }
+
+        // Confirmar contraseña
+        inputValidation.addRealTimeValidation(binding.etConfirmPassword) { value ->
+            val password = binding.etPassword.text.toString().trim()
+            when {
+                value.isEmpty()      -> null
+                value != password    -> "Las contraseñas no coinciden"
+                else                 -> null
+            }
+        }
     }
 }

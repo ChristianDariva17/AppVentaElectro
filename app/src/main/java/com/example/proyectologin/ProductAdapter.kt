@@ -14,17 +14,16 @@ class ProductAdapter(
     private val onAddToCart: (Product) -> Unit
 ) : RecyclerView.Adapter<ProductAdapter.ProductViewHolder>() {
 
-    // Lista filtrada que se muestra en pantalla
     private var filteredList = productList.toMutableList()
 
     inner class ProductViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tvName: TextView = itemView.findViewById(R.id.tvProductName)
-        val tvPrice: TextView = itemView.findViewById(R.id.tvProductPrice)
-        val tvStock: TextView = itemView.findViewById(R.id.tvProductStock)
+        val tvName: TextView     = itemView.findViewById(R.id.tvProductName)
+        val tvPrice: TextView    = itemView.findViewById(R.id.tvProductPrice)
+        val tvStock: TextView    = itemView.findViewById(R.id.tvProductStock)
         val tvQuantity: TextView = itemView.findViewById(R.id.tvQuantity)
-        val btnPlus: Button = itemView.findViewById(R.id.btnPlus)
-        val btnMinus: Button = itemView.findViewById(R.id.btnMinus)
-        val btnAdd: Button = itemView.findViewById(R.id.btnAddToCart)
+        val btnPlus: Button      = itemView.findViewById(R.id.btnPlus)
+        val btnMinus: Button     = itemView.findViewById(R.id.btnMinus)
+        val btnAdd: Button       = itemView.findViewById(R.id.btnAddToCart)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductViewHolder {
@@ -36,9 +35,9 @@ class ProductAdapter(
     override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
         val product = filteredList[position]
 
-        holder.tvName.text = product.name
-        holder.tvPrice.text = "S/ %.2f".format(product.price)
-        holder.tvStock.text = "Stock disponible: ${product.stock}"
+        holder.tvName.text     = product.name
+        holder.tvPrice.text    = "S/ %.2f".format(product.price)
+        holder.tvStock.text    = "Stock disponible: ${product.stock}"
         holder.tvQuantity.text = product.quantity.toString()
 
         holder.btnPlus.setOnClickListener {
@@ -52,7 +51,7 @@ class ProductAdapter(
         }
 
         holder.btnMinus.setOnClickListener {
-            if (product.quantity > 0) {
+            if (product.quantity > 1) {   // ← Mínimo 1, no 0
                 product.quantity--
                 holder.tvQuantity.text = product.quantity.toString()
             }
@@ -61,6 +60,9 @@ class ProductAdapter(
         holder.btnAdd.setOnClickListener {
             if (product.quantity > 0) {
                 onAddToCart(product)
+                // Resetea visualmente a 1 tras agregar
+                product.quantity = 1
+                holder.tvQuantity.text = "1"
                 Toast.makeText(holder.itemView.context,
                     "${product.name} agregado ✅", Toast.LENGTH_SHORT).show()
             } else {
@@ -72,16 +74,45 @@ class ProductAdapter(
 
     override fun getItemCount() = filteredList.size
 
-    // ← NUEVO: Función de filtrado
     fun filter(query: String): Int {
-        filteredList = if (query.isEmpty()) {
-            productList.toMutableList()
-        } else {
-            productList.filter { product ->
-                product.name.contains(query, ignoreCase = true)
+        return filterAndSort(query = query)
+    }
+
+    // Búsqueda + precio + orden combinados
+    fun filterAndSort(
+        query: String   = "",
+        minPrice: Double? = null,
+        maxPrice: Double? = null,
+        sortAsc: Boolean? = null   // true=asc, false=desc, null=sin orden
+    ): Int {
+        var result = productList.toMutableList()
+
+        // Filtro por nombre
+        if (query.isNotEmpty()) {
+            result = result.filter {
+                it.name.contains(query, ignoreCase = true)
             }.toMutableList()
         }
+
+        // Filtro por precio mínimo
+        if (minPrice != null) {
+            result = result.filter { it.price >= minPrice }.toMutableList()
+        }
+
+        // Filtro por precio máximo
+        if (maxPrice != null) {
+            result = result.filter { it.price <= maxPrice }.toMutableList()
+        }
+
+        // Ordenamiento
+        result = when (sortAsc) {
+            true  -> result.sortedBy { it.price }.toMutableList()
+            false -> result.sortedByDescending { it.price }.toMutableList()
+            null  -> result
+        }
+
+        filteredList = result
         notifyDataSetChanged()
-        return filteredList.size  // Retorna cuántos resultados hay
+        return filteredList.size
     }
 }
