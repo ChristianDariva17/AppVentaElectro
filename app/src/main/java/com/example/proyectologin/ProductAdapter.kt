@@ -10,11 +10,14 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.proyectologin.model.Product
 
 class ProductAdapter(
-    private val productList: List<Product>,
+    private var productList: List<Product>,
     private val onAddToCart: (Product) -> Unit
 ) : RecyclerView.Adapter<ProductAdapter.ProductViewHolder>() {
 
-    private var filteredList = productList.toMutableList()
+    fun updateData(newList: List<Product>) {
+        productList = newList
+        notifyDataSetChanged()
+    }
 
     inner class ProductViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val tvName: TextView     = itemView.findViewById(R.id.tvProductName)
@@ -33,7 +36,7 @@ class ProductAdapter(
     }
 
     override fun onBindViewHolder(holder: ProductViewHolder, position: Int) {
-        val product = filteredList[position]
+        val product = productList[position]
 
         holder.tvName.text     = product.name
         holder.tvPrice.text    = "S/ %.2f".format(product.price)
@@ -51,7 +54,7 @@ class ProductAdapter(
         }
 
         holder.btnMinus.setOnClickListener {
-            if (product.quantity > 1) {   // ← Mínimo 1, no 0
+            if (product.quantity > 1) {
                 product.quantity--
                 holder.tvQuantity.text = product.quantity.toString()
             }
@@ -60,9 +63,10 @@ class ProductAdapter(
         holder.btnAdd.setOnClickListener {
             if (product.quantity > 0) {
                 onAddToCart(product)
-                // Resetea visualmente a 1 tras agregar
-                product.quantity = 1
-                holder.tvQuantity.text = "1"
+                // Nota: El reseteo visual ocurrirá cuando la lista se actualice desde Room
+                // o podemos forzarlo aquí si es puramente visual de este item.
+                // Sin embargo, al ser reactivo, Room notificará el cambio de stock
+                // y el adapter se actualizará.
                 Toast.makeText(holder.itemView.context,
                     "${product.name} agregado ✅", Toast.LENGTH_SHORT).show()
             } else {
@@ -72,47 +76,5 @@ class ProductAdapter(
         }
     }
 
-    override fun getItemCount() = filteredList.size
-
-    fun filter(query: String): Int {
-        return filterAndSort(query = query)
-    }
-
-    // Búsqueda + precio + orden combinados
-    fun filterAndSort(
-        query: String   = "",
-        minPrice: Double? = null,
-        maxPrice: Double? = null,
-        sortAsc: Boolean? = null   // true=asc, false=desc, null=sin orden
-    ): Int {
-        var result = productList.toMutableList()
-
-        // Filtro por nombre
-        if (query.isNotEmpty()) {
-            result = result.filter {
-                it.name.contains(query, ignoreCase = true)
-            }.toMutableList()
-        }
-
-        // Filtro por precio mínimo
-        if (minPrice != null) {
-            result = result.filter { it.price >= minPrice }.toMutableList()
-        }
-
-        // Filtro por precio máximo
-        if (maxPrice != null) {
-            result = result.filter { it.price <= maxPrice }.toMutableList()
-        }
-
-        // Ordenamiento
-        result = when (sortAsc) {
-            true  -> result.sortedBy { it.price }.toMutableList()
-            false -> result.sortedByDescending { it.price }.toMutableList()
-            null  -> result
-        }
-
-        filteredList = result
-        notifyDataSetChanged()
-        return filteredList.size
-    }
+    override fun getItemCount() = productList.size
 }

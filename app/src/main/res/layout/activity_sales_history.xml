@@ -15,6 +15,17 @@
         android:gravity="center_vertical">
 
         <Button
+            android:id="@+id/btnExportPdf"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="📄 Exportar PDF"
+            android:backgroundTint="#FFFFFF"
+            android:textColor="#6C3FC8"
+            android:textStyle="bold"
+            android:textSize="12sp"/>
+
+
+        <Button
             android:id="@+id/btnBackFromHistory"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

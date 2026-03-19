@@ -123,22 +123,31 @@ class MainActivity : BaseActivity() {
 
     // ── RECYCLER ──────────────────────────────────────────────────
     private fun setupRecyclerView() {
+        productAdapter = ProductAdapter(emptyList()) { product ->
+            viewModel.addToCart(product, product.quantity)
+        }
         binding.rvProducts.layoutManager = LinearLayoutManager(this)
+        binding.rvProducts.adapter = productAdapter
     }
 
     // ── OBSERVADORES ─────────────────────────────────────────────
     private fun observeViewModel() {
         viewModel.products.observe(this) { products ->
-            productAdapter = ProductAdapter(products) { product ->
-                viewModel.addToCart(product, product.quantity)
-                product.quantity = 1
-            }
-            binding.rvProducts.adapter = productAdapter
-            binding.tvResultCount.text = "${products.size} productos disponibles"
+            productAdapter.updateData(products)
+            binding.tvResultCount.text = "${products.size} productos"
+            binding.tvNoResults.visibility = if (products.isEmpty()) View.VISIBLE else View.GONE
+            binding.rvProducts.visibility  = if (products.isEmpty()) View.GONE else View.VISIBLE
         }
 
         viewModel.cartCount.observe(this) { count ->
             binding.btnCart.text = "🛒 (${count ?: 0})"
+        }
+
+        viewModel.cartOperationResult.observe(this) { result ->
+            result?.let { (success, message) ->
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                viewModel.resetCartResult()
+            }
         }
 
         viewModel.isLoading.observe(this) { isLoading ->
@@ -198,23 +207,15 @@ class MainActivity : BaseActivity() {
     }
 
     private fun applyFilters() {
-        if (!::productAdapter.isInitialized) return
         val minPrice = binding.etMinPrice.text.toString().toDoubleOrNull()
         val maxPrice = binding.etMaxPrice.text.toString().toDoubleOrNull()
-        val resultCount = productAdapter.filterAndSort(
+        
+        viewModel.updateFilters(
             query    = currentQuery,
             minPrice = minPrice,
             maxPrice = maxPrice,
             sortAsc  = currentSortAsc
         )
-        binding.tvResultCount.text = when {
-            currentQuery.isEmpty() && minPrice == null && maxPrice == null && currentSortAsc == null ->
-                "$resultCount productos disponibles"
-            resultCount == 0 -> "Sin resultados"
-            else -> "$resultCount resultado(s)"
-        }
-        binding.tvNoResults.visibility = if (resultCount == 0) View.VISIBLE else View.GONE
-        binding.rvProducts.visibility  = if (resultCount == 0) View.GONE else View.VISIBLE
     }
 
     // ── LOGOUT ────────────────────────────────────────────────────

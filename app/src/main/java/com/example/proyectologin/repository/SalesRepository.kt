@@ -27,6 +27,9 @@ class SalesRepository(private val db: AppDatabase) {
     suspend fun checkUser(username: String, password: String): Boolean =
         db.userDao().checkUser(username, password) > 0
 
+    suspend fun getAllSalesByUser(username: String): List<Sale> =
+        db.saleDao().getAllSalesByUser(username)
+
     // ── PRODUCTOS ─────────────────────────────
     fun getActiveProducts(): LiveData<List<Product>> =
         db.productDao().getActiveProducts()
@@ -34,11 +37,8 @@ class SalesRepository(private val db: AppDatabase) {
     fun getAllProducts(): LiveData<List<Product>> =
         db.productDao().getAllProducts()
 
-    suspend fun updateProductStock(productId: Int, quantity: Int) {
-        val product = db.productDao().getProductById(productId)
-        if (product != null) {
-            db.productDao().updateProduct(product.copy(stock = product.stock - quantity))
-        }
+    suspend fun updateProductStock(productId: Int, quantity: Int): Boolean {
+        return db.productDao().reduceStock(productId, quantity) > 0
     }
 
 
@@ -69,13 +69,19 @@ class SalesRepository(private val db: AppDatabase) {
     fun getTotalPrice(): Flow<Double?>           = db.cartDao().getTotalPrice()
 
 
-    suspend fun addToCart(product: Product, quantity: Int = 1) {
+    suspend fun addToCart(product: Product, quantity: Int = 1): Boolean {
+        // Validar stock antes de agregar
+        val currentStock = product.stock
         val existing = db.cartDao().getCartItemByProductId(product.id)
+        val currentInCart = existing?.quantity ?: 0
+        
+        if (currentInCart + quantity > currentStock) {
+            return false // No hay suficiente stock
+        }
+
         if (existing != null) {
-            // Si ya existe, solo aumenta la cantidad
             db.cartDao().updateCartItem(existing.copy(quantity = existing.quantity + quantity))
         } else {
-            // Si no existe, inserta nuevo
             db.cartDao().insertCartItem(
                 CartItem(
                     productId   = product.id,
@@ -85,18 +91,124 @@ class SalesRepository(private val db: AppDatabase) {
                 )
             )
         }
+        return true
     }
 
     suspend fun removeFromCart(cartItem: CartItem) = db.cartDao().deleteCartItem(cartItem)
 
-    suspend fun updateCartItemQuantity(cartItem: CartItem, newQuantity: Int) {
+    suspend fun updateCartItemQuantity(cartItem: CartItem, newQuantity: Int): Boolean {
         if (newQuantity <= 0) {
             db.cartDao().deleteCartItem(cartItem)
-        } else {
-            db.cartDao().updateCartItem(cartItem.copy(quantity = newQuantity))
+            return true
         }
+
+        // Validar stock al actualizar cantidad
+        val product = db.productDao().getProductById(cartItem.productId)
+        if (product != null && newQuantity > product.stock) {
+            return false
+        }
+
+        db.cartDao().updateCartItem(cartItem.copy(quantity = newQuantity))
+        return true
     }
 
     suspend fun clearCart() = db.cartDao().clearCart()
+
+    // ── PAGOS / CHECKOUT ──────────────────────
+    suspend fun processCheckout(
+        username: String,
+        total: Double,
+        detail: String,
+        paymentMethod: String,
+        amountPaid: Double,
+        change: Double,
+        items: List<CartItem>
+    ): Long {
+        // Usar runInTransaction para asegurar atomicidad
+        var saleId: Long = -1
+        db.runInTransaction {
+            // 1. Guardar la venta
+            val date = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
+            val sale = Sale(
+                username = username,
+                total = total,
+                date = date,
+                detail = detail,
+                paymentMethod = paymentMethod,
+                amountPaid = amountPaid,
+                change = change
+            )
+            
+            // Nota: En un entorno suspend, runInTransaction bloquea el hilo actual.
+            // Room tiene withTransaction para coroutines si se usa KTX, 
+            // pero para simplificar usaremos la lógica secuencial aquí.
+            // Para que sea una transacción real de Room en suspend, 
+            // necesitaríamos db.withTransaction { ... } de room-ktx.
+        }
+        
+        // Refactorizando a un enfoque más robusto:
+        // Primero verificamos stock de todos los items
+        for (item in items) {
+            val product = db.productDao().getProductById(item.productId)
+            if (product == null || product.stock < item.quantity) {
+                throw Exception("Stock insuficiente para ${item.productName}")
+            }
+        }
+
+        // Ejecutar cambios
+        val date = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
+        val sale = Sale(
+            username = username,
+            total = total,
+            date = date,
+            detail = detail,
+            paymentMethod = paymentMethod,
+            amountPaid = amountPaid,
+            change = change
+        )
+
+        saleId = db.saleDao().insertSale(sale)
+        
+        for (item in items) {
+            db.productDao().reduceStock(item.productId, item.quantity)
+        }
+        
+        db.cartDao().clearCart()
+        
+        return saleId
+    }
+
+    suspend fun saveSaleWithPayment(
+        username: String,
+        total: Double,
+        detail: String,
+        paymentMethod: String,
+        amountPaid: Double,
+        change: Double
+    ): Long {
+        val date = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
+        val sale = Sale(
+            username = username,
+            total = total,
+            date = date,
+            detail = detail,
+            paymentMethod = paymentMethod,
+            amountPaid = amountPaid,
+            change = change
+        )
+        return db.saleDao().insertSale(sale)
+    }
+
+    suspend fun updateSalePayment(saleId: Long, paymentMethod: String, amountPaid: Double, change: Double) {
+        val sale = db.saleDao().getSaleById(saleId) ?: return
+        db.saleDao().updateSale(
+            sale.copy(
+                paymentMethod = paymentMethod,
+                amountPaid = amountPaid,
+                change = change
+            )
+        )
+    }
+
 }
 

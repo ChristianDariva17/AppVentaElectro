@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -45,6 +46,13 @@ class AdminActivity : AppCompatActivity() {
     private fun observeViewModel() {
         viewModel.allProducts.observe(this) { products ->
             adapter.updateList(products)
+        }
+
+        viewModel.operationStatus.observe(this) { result ->
+            result?.let { (success, message) ->
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+                viewModel.resetStatus()
+            }
         }
     }
 

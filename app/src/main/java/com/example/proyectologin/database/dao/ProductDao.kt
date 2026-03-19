@@ -23,6 +23,9 @@ interface ProductDao {
     @Update
     suspend fun updateProduct(product: Product)
 
+    @Query("UPDATE products SET stock = stock - :quantity WHERE id = :id AND stock >= :quantity")
+    suspend fun reduceStock(id: Int, quantity: Int): Int
+
     @Query("SELECT * FROM products WHERE id = :id")
     suspend fun getProductById(id: Int): Product?
 

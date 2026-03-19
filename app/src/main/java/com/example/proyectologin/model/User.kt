@@ -11,4 +11,13 @@ data class User(
     val email: String,
     val username: String,
     val password: String
-)
+) {
+    val maskedEmail: String
+        get() {
+            val atIndex = email.indexOf("@")
+            if (atIndex <= 1) return email
+            val prefix = email.take(1)
+            val domain = email.substring(atIndex)
+            return "$prefix****$domain"
+        }
+}

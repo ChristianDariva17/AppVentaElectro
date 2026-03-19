@@ -1,10 +1,10 @@
 package com.example.proyectologin.activities
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.proyectologin.CartAdapter
 import com.example.proyectologin.databinding.ActivityCartBinding
@@ -23,18 +23,24 @@ class CartActivity : BaseActivity() {
 
         binding.rvCart.layoutManager = LinearLayoutManager(this)
 
-        // Obtener username de la sesión activa
         val username = SessionManager(this).getUsername()
+
+        var currentTotal  = 0.0
+        var currentDetail = ""
 
         viewModel.cartItems.observe(this) { items ->
             if (items.isEmpty()) {
                 binding.llEmptyCart.visibility = View.VISIBLE
-                binding.rvCart.visibility = View.GONE
-                binding.btnCheckout.isEnabled = false
+                binding.rvCart.visibility      = View.GONE
+                binding.btnCheckout.isEnabled  = false
             } else {
                 binding.llEmptyCart.visibility = View.GONE
-                binding.rvCart.visibility = View.VISIBLE
-                binding.btnCheckout.isEnabled = true
+                binding.rvCart.visibility      = View.VISIBLE
+                binding.btnCheckout.isEnabled  = true
+
+                // Construir detalle de productos para la venta
+                currentDetail = items.joinToString(", ") { "${it.productName} x${it.quantity}" }
+
                 binding.rvCart.adapter = CartAdapter(items) { cartItem ->
                     viewModel.removeFromCart(cartItem)
                 }
@@ -46,21 +52,18 @@ class CartActivity : BaseActivity() {
         }
 
         viewModel.cartTotal.observe(this) { total ->
-            binding.tvTotal.text = "Total: S/ %.2f".format(total ?: 0.0)
+            currentTotal = total ?: 0.0
+            binding.tvTotal.text = "Total: S/ %.2f".format(currentTotal)
         }
 
-        // Observar resultado del checkout
-        viewModel.checkoutResult.observe(this) { success ->
-            if (success) {
-                Toast.makeText(this, "¡Compra realizada con éxito!", Toast.LENGTH_LONG).show()
-                finish()
-            } else {
-                Toast.makeText(this, "Error al guardar la venta.", Toast.LENGTH_SHORT).show()
-            }
-        }
-
+        // ← Lanzar PaymentActivity en lugar de hacer checkout directo
         binding.btnCheckout.setOnClickListener {
-            viewModel.checkout(username) // ← Guarda la venta y limpia el carrito
+            val intent = Intent(this, PaymentActivity::class.java).apply {
+                putExtra("TOTAL",    currentTotal)
+                putExtra("DETAIL",   currentDetail)
+                putExtra("USERNAME", username)
+            }
+            startActivity(intent)
         }
 
         binding.btnBack.setOnClickListener { finish() }

@@ -90,7 +90,7 @@ class DashboardActivity : AppCompatActivity() {
             valueTextSize = 9f
             mode = LineDataSet.Mode.CUBIC_BEZIER
             setDrawFilled(true)
-            fillColor = Color.parseColor("#BB DEFB")
+            fillColor = Color.parseColor("#BBDEFB")
         }
 
         binding.lineChart.apply {

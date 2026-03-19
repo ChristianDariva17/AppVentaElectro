@@ -10,5 +10,8 @@ data class Sale(
     val username: String,
     val total: Double,
     val date: String,
-    val detail: String
+    val detail: String,
+    val paymentMethod: String = "Efectivo",  // ← nuevo campo
+    val amountPaid: Double = 0.0,            // ← monto entregado
+    val change: Double = 0.0                 // ← vuelto
 )

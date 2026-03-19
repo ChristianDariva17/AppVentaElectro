@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Permisos Bluetooth -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"
+        tools:ignore="PermissionImpliesUnsatisfiedRequirement" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        tools:ignore="PermissionImpliesUnsatisfiedRequirement" />
+
+
+    <!-- Ubicación requerida para escanear BT en Android 11 e inferior -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:allowBackup="true"
@@ -55,6 +69,24 @@
         <!-- Pantalla de perfil -->
         <activity android:name=".activities.ProfileActivity"/>
 
+        <!-- FileProvider para compartir el PDF -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths"/>
+        </provider>
+
+        <!-- Metodo de pagos -->
+        <activity android:name=".activities.PaymentActivity" />
+
+
+
+        <!-- Registrar PrintActivity -->
+        <activity android:name=".activities.PrintActivity" />
 
 
 

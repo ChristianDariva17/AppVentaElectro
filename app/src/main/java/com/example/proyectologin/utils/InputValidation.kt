@@ -8,42 +8,74 @@ import android.text.TextWatcher
 
 class InputValidation(private val context: Context) {
 
+    /**
+     * Valida múltiples campos a la vez. Retorna true si todos son válidos.
+     */
+    fun validateFields(vararg validations: () -> Boolean): Boolean {
+        return validations.all { it() }
+    }
+
     // Verifica que el campo no esté vacío
-    fun isInputEditTextFilled(editText: EditText, errorMessage: String): Boolean {
+    fun isFilled(editText: EditText, errorMessage: String): Boolean {
         val value = editText.text.toString().trim()
         return if (value.isEmpty()) {
             editText.error = errorMessage
             editText.requestFocus()
             false
-        } else true
+        } else {
+            editText.error = null
+            true
+        }
     }
 
     // Verifica que sea un email válido
-    fun isInputEditTextEmail(editText: EditText, errorMessage: String): Boolean {
+    fun isEmail(editText: EditText, errorMessage: String): Boolean {
         val value = editText.text.toString().trim()
-        return if (!Patterns.EMAIL_ADDRESS.matcher(value).matches()) {
+        return if (value.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(value).matches()) {
             editText.error = errorMessage
             editText.requestFocus()
             false
-        } else true
+        } else {
+            editText.error = null
+            true
+        }
     }
 
     // Verifica que dos campos sean iguales (contraseñas)
-    fun isInputEditTextMatches(et1: EditText, et2: EditText, errorMessage: String): Boolean {
+    fun isMatch(et1: EditText, et2: EditText, errorMessage: String): Boolean {
         return if (et1.text.toString().trim() != et2.text.toString().trim()) {
             et2.error = errorMessage
             et2.requestFocus()
             false
-        } else true
+        } else {
+            et2.error = null
+            true
+        }
     }
 
     // Verifica longitud mínima
-    fun isInputEditTextMinLength(editText: EditText, minLength: Int, errorMessage: String): Boolean {
+    fun isMinLength(editText: EditText, minLength: Int, errorMessage: String): Boolean {
         return if (editText.text.toString().trim().length < minLength) {
             editText.error = errorMessage
             editText.requestFocus()
             false
-        } else true
+        } else {
+            editText.error = null
+            true
+        }
+    }
+
+    // Verifica que sea un número positivo
+    fun isPositiveNumber(editText: EditText, errorMessage: String): Boolean {
+        val value = editText.text.toString().toDoubleOrNull()
+        return if (value == null || value <= 0) {
+            editText.error = errorMessage
+            editText.requestFocus()
+            false
+        } else {
+            editText.error = null
+            true
+        }
     }
 
     // Validación en tiempo real con TextWatcher
@@ -53,7 +85,7 @@ class InputValidation(private val context: Context) {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
             override fun afterTextChanged(s: Editable?) {
                 val value = s.toString().trim()
-                editText.error = validate(value)  // null = sin error
+                editText.error = validate(value)
             }
         })
     }

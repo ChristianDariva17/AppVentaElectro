@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import com.example.proyectologin.model.Sale
 import com.example.proyectologin.model.SaleSummary
 
@@ -12,6 +13,12 @@ interface SaleDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSale(sale: Sale): Long
+
+    @Update
+    suspend fun updateSale(sale: Sale)
+
+    @Query("SELECT * FROM sales WHERE id = :saleId")
+    suspend fun getSaleById(saleId: Long): Sale?
 
     @Query("SELECT * FROM sales WHERE username = :username ORDER BY id DESC")
     suspend fun getSalesByUser(username: String): List<Sale>
@@ -42,5 +49,9 @@ interface SaleDao {
     // Total de ventas
     @Query("SELECT COUNT(*) FROM sales WHERE username = :username")
     suspend fun getTotalSalesCount(username: String): Int
+
+    // Obtener todas las ventas de un usuario
+    @Query("SELECT * FROM sales WHERE username = :username ORDER BY date DESC")
+    suspend fun getAllSalesByUser(username: String): List<Sale>
 
 }

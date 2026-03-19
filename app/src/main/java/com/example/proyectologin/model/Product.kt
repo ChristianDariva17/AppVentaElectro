@@ -16,9 +16,15 @@ data class Product(
     val stock: Int,
     var imageUrl: String = "",
     var isActive: Boolean = true,
-    @Ignore var quantity: Int = 0
+    @Ignore var quantity: Int = 1 // Default to 1 for UI convenience
 ) : Parcelable {
-    // Constructor secundario necesario por el @Ignore
-    constructor(id: Int, name: String, price: Double, stock: Int) :
-            this(id, name, price, stock, "")
+    
+    // Room necesita un constructor que pueda usar. 
+    // Al usar @Ignore, el constructor primario es suficiente si todos los campos tienen valores por defecto o son manejados.
+    
+    val formattedPrice: String
+        get() = "S/ %.2f".format(price)
+
+    val isOutOfStock: Boolean
+        get() = stock <= 0
 }

@@ -23,14 +23,15 @@
             android:gravity="center_vertical">
 
             <!-- Botón hamburguesa -->
+
             <ImageButton
                 android:id="@+id/btnMenu"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:src="@drawable/ic_menu"
                 android:background="@android:color/transparent"
-                android:tint="#FFFFFF"
-                android:contentDescription="Menú"/>
+                android:contentDescription="Menú"
+                android:src="@drawable/ic_menu"
+                android:tint="#FFFFFF" />
 
             <TextView
                 android:layout_width="0dp"

@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [User::class, Product::class, Sale::class, CartItem::class],
-    version = 3,          // ← Sube a 3 para forzar recreación
+    version = 2,           // ← 1 → 2 por los nuevos campos de Sale
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -40,7 +40,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "proyectologin_db"
                 )
-                    .fallbackToDestructiveMigration()  // ← Solo esto
+                    .fallbackToDestructiveMigration()
                     .addCallback(object : RoomDatabase.Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)
@@ -59,12 +59,12 @@ abstract class AppDatabase : RoomDatabase() {
 
         private suspend fun prepopulateProducts(productDao: ProductDao) {
             val products = listOf(
-                Product(name = "Laptop HP 15\"",       price = 2999.99, stock = 10),
-                Product(name = "Mouse Inalámbrico",    price = 49.90,   stock = 50),
-                Product(name = "Teclado Mecánico",     price = 189.90,  stock = 30),
-                Product(name = "Monitor 24\"",         price = 799.00,  stock = 15),
-                Product(name = "Auriculares Bluetooth",price = 129.90,  stock = 25),
-                Product(name = "Webcam HD",            price = 89.90,   stock = 20)
+                Product(name = "Laptop HP 15\"",        price = 2999.99, stock = 10),
+                Product(name = "Mouse Inalámbrico",     price = 49.90,   stock = 50),
+                Product(name = "Teclado Mecánico",      price = 189.90,  stock = 30),
+                Product(name = "Monitor 24\"",          price = 799.00,  stock = 15),
+                Product(name = "Auriculares Bluetooth", price = 129.90,  stock = 25),
+                Product(name = "Webcam HD",             price = 89.90,   stock = 20)
             )
             products.forEach { productDao.insertProduct(it) }
         }
