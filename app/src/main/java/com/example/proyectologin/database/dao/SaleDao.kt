@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.proyectologin.model.Sale
+import com.example.proyectologin.model.SaleSummary
 
 @Dao
 interface SaleDao {
@@ -20,4 +21,26 @@ interface SaleDao {
 
     @Query("SELECT SUM(total) FROM sales WHERE username = :username")
     suspend fun getTotalSpent(username: String): Double?
+
+    // Total vendido por día (últimos 7 días)
+    @Query("""
+    SELECT date, 
+           SUM(total)  AS totalAmount, 
+           COUNT(*)    AS saleCount
+    FROM sales
+    WHERE username = :username
+    GROUP BY date
+    ORDER BY date DESC
+    LIMIT 7
+""")
+    suspend fun getSalesSummaryByUser(username: String): List<SaleSummary>
+
+    // Totales
+    @Query("SELECT SUM(total) FROM sales WHERE username = :username")
+    suspend fun getTotalRevenue(username: String): Double?
+
+    // Total de ventas
+    @Query("SELECT COUNT(*) FROM sales WHERE username = :username")
+    suspend fun getTotalSalesCount(username: String): Int
+
 }

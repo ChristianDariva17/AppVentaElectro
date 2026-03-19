@@ -7,16 +7,16 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ProyectoLogin">
+        android:theme="@style/Theme.ProyectoLogin.Splash">
 
-        <!-- SplashActivity -->
+        <!-- SplashActivity como LAUNCHER -->
         <activity
             android:name=".activities.SplashActivity"
             android:exported="true"
-            android:theme="@style/Theme.ProyectoLogin">
+            android:theme="@style/Theme.ProyectoLogin.Splash">
             <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
 
@@ -29,6 +29,16 @@
 
         <!-- Pantalla principal -->
         <activity android:name=".MainActivity"
+            android:exported="false"/>
+
+        <!--Vista Admin-->
+        <activity
+            android:name=".activities.AdminActivity"
+            android:exported="false"/>
+
+        <!--Vista Dashboard-->
+        <activity
+            android:name=".activities.DashboardActivity"
             android:exported="false"/>
 
         <!-- Pantalla de carrito -->

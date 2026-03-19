@@ -3,28 +3,44 @@ package com.example.proyectologin.activities
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
+import android.view.animation.AnimationUtils
 import androidx.appcompat.app.AppCompatActivity
 import com.example.proyectologin.MainActivity
+import com.example.proyectologin.R
+import com.example.proyectologin.databinding.ActivitySplashBinding
 import com.example.proyectologin.utils.SessionManager
 
 @SuppressLint("CustomSplashScreen")
 class SplashActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivitySplashBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // No necesita layout, solo decide a dónde ir
+        binding = ActivitySplashBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-        val session = SessionManager(this)
+        // Animaciones
+        val slideUp = AnimationUtils.loadAnimation(this, R.anim.slide_up)
+        val fadeIn  = AnimationUtils.loadAnimation(this, R.anim.fade_in)
 
-        if (session.isLoggedIn()) {
-            // Ya hay sesión → ir directo a MainActivity
-            val intent = Intent(this, MainActivity::class.java)
-            intent.putExtra("USERNAME", session.getUsername())
+        binding.ivLogo.startAnimation(slideUp)
+        binding.tvAppName.startAnimation(fadeIn)
+        binding.tvTagline.startAnimation(fadeIn)
+
+        // Navegar después de 2.5 segundos
+        binding.root.postDelayed({
+            val session = SessionManager(this)
+            val intent = if (session.isLoggedIn()) {
+                Intent(this, MainActivity::class.java).apply {
+                    putExtra("USERNAME", session.getUsername())
+                }
+            } else {
+                Intent(this, LoginActivity::class.java)
+            }
             startActivity(intent)
-        } else {
-            // Sin sesión → ir a Login
-            startActivity(Intent(this, LoginActivity::class.java))
-        }
-        finish() // Cierra el Splash para que no quede en el back stack
+            overridePendingTransition(R.anim.fade_in, R.anim.fade_out)
+            finish()
+        }, 2500)
     }
 }

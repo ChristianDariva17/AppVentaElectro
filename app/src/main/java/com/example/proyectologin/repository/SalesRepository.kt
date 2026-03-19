@@ -1,5 +1,6 @@
 package com.example.proyectologin.repository
 
+import androidx.lifecycle.LiveData
 import com.example.proyectologin.database.AppDatabase
 import com.example.proyectologin.model.CartItem
 import com.example.proyectologin.model.Product
@@ -27,11 +28,19 @@ class SalesRepository(private val db: AppDatabase) {
         db.userDao().checkUser(username, password) > 0
 
     // ── PRODUCTOS ─────────────────────────────
-    suspend fun getAllProducts(): List<Product> =
+    fun getActiveProducts(): LiveData<List<Product>> =
+        db.productDao().getActiveProducts()
+
+    fun getAllProducts(): LiveData<List<Product>> =
         db.productDao().getAllProducts()
 
-    suspend fun updateStock(productId: Int, quantity: Int) =
-        db.productDao().updateStock(productId, quantity)
+    suspend fun updateProductStock(productId: Int, quantity: Int) {
+        val product = db.productDao().getProductById(productId)
+        if (product != null) {
+            db.productDao().updateProduct(product.copy(stock = product.stock - quantity))
+        }
+    }
+
 
     // ── VENTAS ────────────────────────────────
     suspend fun saveSale(username: String, total: Double, detail: String): Long {

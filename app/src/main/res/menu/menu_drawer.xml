@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/navHistory"
+            android:icon="@drawable/ic_history"
+            android:title="Historial de ventas"/>
+
+        <item
+            android:id="@+id/navProfile"
+            android:icon="@drawable/ic_person"
+            android:title="Mi Perfil"/>
+
+        <!-- ✅ AGREGAR ESTE ÍTEM -->
+        <item
+            android:id="@+id/navAdmin"
+            android:icon="@drawable/ic_edit"
+            android:title="⚙️ Administrar productos"/>
+
+
+        <item
+            android:id="@+id/navDashboard"
+            android:icon="@drawable/ic_dashboard"
+            android:title="📊 Dashboard"/>
+
+    </group>
+
+    <item android:title="Cuenta">
+        <menu>
+            <item
+                android:id="@+id/navLogout"
+                android:icon="@drawable/ic_logout"
+                android:title="Cerrar sesión"/>
+        </menu>
+    </item>
+
+
+
+</menu>

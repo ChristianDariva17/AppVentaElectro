@@ -28,11 +28,11 @@ class CartActivity : BaseActivity() {
 
         viewModel.cartItems.observe(this) { items ->
             if (items.isEmpty()) {
-                binding.tvEmptyCart.visibility = View.VISIBLE
+                binding.llEmptyCart.visibility = View.VISIBLE
                 binding.rvCart.visibility = View.GONE
                 binding.btnCheckout.isEnabled = false
             } else {
-                binding.tvEmptyCart.visibility = View.GONE
+                binding.llEmptyCart.visibility = View.GONE
                 binding.rvCart.visibility = View.VISIBLE
                 binding.btnCheckout.isEnabled = true
                 binding.rvCart.adapter = CartAdapter(items) { cartItem ->

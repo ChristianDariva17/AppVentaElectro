@@ -3,7 +3,7 @@ package com.example.proyectologin
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proyectologin.model.CartItem
@@ -18,7 +18,7 @@ class CartAdapter(
         val tvPrice: TextView    = itemView.findViewById(R.id.tvCartProductPrice)
         val tvQuantity: TextView = itemView.findViewById(R.id.tvCartQuantity)
         val tvSubtotal: TextView = itemView.findViewById(R.id.tvCartSubtotal)
-        val btnRemove: Button    = itemView.findViewById(R.id.btnRemoveItem)
+        val btnRemove: ImageButton = itemView.findViewById(R.id.btnRemoveItem)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CartViewHolder {

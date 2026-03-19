@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/menuHistory"
+        android:title="📋 Historial de ventas"/>
+
+    <item
+        android:id="@+id/menuProfile"
+        android:title="👤 Mi Perfil"/>
+
+    <item
+        android:id="@+id/menuLogout"
+        android:title="🚪 Cerrar sesión"/>
+
+</menu>

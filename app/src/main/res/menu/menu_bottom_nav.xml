@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/bottomHome"
+        android:icon="@drawable/ic_home"
+        android:title="Inicio"/>
+
+    <item
+        android:id="@+id/bottomCart"
+        android:icon="@drawable/ic_cart"
+        android:title="Carrito"/>
+
+    <item
+        android:id="@+id/bottomSearch"
+        android:icon="@drawable/ic_search"
+        android:title="Buscar"/>
+
+    <item
+        android:id="@+id/bottomProfile"
+        android:icon="@drawable/ic_person"
+        android:title="Perfil"/>
+
+</menu>
